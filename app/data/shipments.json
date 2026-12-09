@@ -1,0 +1,79 @@
+[
+    {
+        "id": "VPL-101",
+        "weight": 4,
+        "status": "pending",
+        "origin": "Delhi",
+        "destination": "Mumbai"
+    },
+    {
+        "id": "VPL-102",
+        "weight": 12,
+        "status": "delivered",
+        "origin": "Mumbai",
+        "destination": "Pune"
+    },
+    {
+        "id": "VPL-103",
+        "weight": 10,
+        "status": "pending",
+        "origin": "Delhi",
+        "destination": "Jaipur"
+    },
+    {
+        "id": "VPL-104",
+        "weight": 25,
+        "status": "in_transit",
+        "origin": "Chennai",
+        "destination": "Bangalore"
+    },
+    {
+        "id": "VPL-105",
+        "weight": 8,
+        "status": "delivered",
+        "origin": "Kolkata",
+        "destination": "Delhi"
+    },
+    {
+        "id": "VPL-106",
+        "weight": 15,
+        "status": "cancelled",
+        "origin": "Surat",
+        "destination": "Ahmedabad"
+    },
+    {
+        "id": "VPL-107",
+        "weight": 3,
+        "status": "pending",
+        "origin": "Noida",
+        "destination": "Gurgaon"
+    },
+    {
+        "id": "VPL-108",
+        "weight": 30,
+        "status": "in_transit",
+        "origin": "Hyderabad",
+        "destination": "Mumbai"
+    },
+    {
+        "id": "VPL-109",
+        "weight": 18,
+        "status": "delivered",
+        "origin": "Lucknow",
+        "destination": "Delhi"
+    },
+    {
+        "id": "VPL-110",
+        "weight": 5,
+        "status": "pending",
+        "origin": "Pune",
+        "destination": "Chennai"
+    },
+    {
+        "id": "VPL-115",
+        "weight": 15,
+        "status": "pending",
+        "origin": "Delhi",
+        "destination": "Mumbai"
+    }
+]
