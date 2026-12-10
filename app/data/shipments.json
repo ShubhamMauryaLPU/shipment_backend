@@ -71,8 +71,8 @@
     },
     {
         "id": "VPL-115",
-        "weight": 15,
-        "status": "pending",
+        "weight": 20,
+        "status": "delivered",
         "origin": "Delhi",
         "destination": "Mumbai"
     }

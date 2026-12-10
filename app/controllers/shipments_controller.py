@@ -1,6 +1,10 @@
 from fastapi.responses import JSONResponse
 
-from app.services.shipments_services import read_shipment_data, write_shipment_data
+from app.services.shipments_services import (
+    read_shipment_data,
+    update_shipment_service,
+    write_shipment_data,
+)
 
 
 def get_all_shipments():
@@ -50,3 +54,30 @@ def add_shipment(shipment: dict):
         )
 
     return {"status": True, "message": "Shipment created successfully", "data": shipment}
+
+
+def update_shipment(shipment_id: str, shipment: dict):
+    if not shipment_id or not shipment_id.strip():
+        return JSONResponse(status_code=400, content={"detail": "Shipment ID is required"})
+    if not shipment:
+        return JSONResponse(status_code=400, content={"detail": "Provide at least one field to update"})
+
+    text_fields = ("status", "origin", "destination")
+    for field, value in shipment.items():
+        if field in text_fields:
+            if not isinstance(value, str) or not value.strip():
+                return JSONResponse(
+                    status_code=400, content={"detail": f"{field} must be a non-empty string"}
+                )
+        elif field == "weight":
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 < value < float("inf"):
+                return JSONResponse(
+                    status_code=400, content={"detail": "weight must be a positive number"}
+                )
+        else:
+            return JSONResponse(status_code=400, content={"detail": f"{field} cannot be updated"})
+
+    updated_shipment = update_shipment_service(shipment, shipment_id)
+    if updated_shipment is None:
+        return JSONResponse(status_code=404, content={"detail": "Shipment not found"})
+    return {"success": True, "data": updated_shipment}

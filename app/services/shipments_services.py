@@ -51,3 +51,14 @@ def write_shipment_data(shipment: dict) -> bool:
         _save_shipments(shipments)
 
     return True
+
+
+def update_shipment_service(shipment: dict, shipment_id: str) -> dict | None:
+    with _data_lock:
+        shipments = _load_shipments()
+        for existing_shipment in shipments:
+            if existing_shipment["id"] == shipment_id:
+                existing_shipment.update(shipment)
+                _save_shipments(shipments)
+                return existing_shipment
+    return None
