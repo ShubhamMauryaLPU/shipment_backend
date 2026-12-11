@@ -62,3 +62,14 @@ def update_shipment_service(shipment: dict, shipment_id: str) -> dict | None:
                 _save_shipments(shipments)
                 return existing_shipment
     return None
+
+def delete_shipment_service(shipment_id:str):
+    print(shipment_id)
+    with _data_lock:
+        shipments=_load_shipments()
+        for index,existing_shipment in enumerate(shipments):
+            if existing_shipment["id"]==shipment_id:
+                deleted_shipment=shipments.pop(index)
+                _save_shipments(shipments)
+                return deleted_shipment
+    return None

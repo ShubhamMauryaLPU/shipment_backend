@@ -68,12 +68,5 @@
         "status": "pending",
         "origin": "Pune",
         "destination": "Chennai"
-    },
-    {
-        "id": "VPL-115",
-        "weight": 20,
-        "status": "delivered",
-        "origin": "Delhi",
-        "destination": "Mumbai"
     }
 ]
