@@ -5,6 +5,7 @@ from app.services.shipments_services import (
     update_shipment_service,
     write_shipment_data,
     delete_shipment_service,
+    get_allshipment_with_filteration
 )
 
 
@@ -126,12 +127,19 @@ def delete_shipment(shipment_id: str):
 def get_all_shipment_with_filteration(
     weight: int | None = None,
     status: str | None = None,
-    origin: str | None = None
+    origin: str | None = None,
+    destination: str | None = None,
+    page:int=1,
+    limit:int=5,
+    sort_by:str="weight",
+    order:str="asc"
 ):
-    print(type(weight))
-    if not isinstance(weight, (int, float)):
+    if weight is not None and (not isinstance(weight, (int, float)) or not 0 < weight < float("inf")):
         return JSONResponse(
-            status_code=400, content={"detail": "weight must be a fload or integer"}
+            status_code=400,
+            content={
+                "detail": "weight must be a float or integer and must be greater than 0"
+            }
         )
-    print(weight)
-    return {"success": True, "data": weight}
+    data=get_allshipment_with_filteration(weight,status,origin,destination,page,limit,sort_by,order)
+    return {"success": True,"count":len(data), "data": data}

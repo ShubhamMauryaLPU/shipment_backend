@@ -3,7 +3,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Lock
 
-
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "shipments.json"
 _data_lock = Lock()
 
@@ -35,7 +34,6 @@ def read_shipment_data(shipment_id: str | None = None):
             return shipment
     return None
 
-
 def write_shipment_data(shipment: dict) -> bool:
     shipment_id = shipment["id"]
 
@@ -63,13 +61,45 @@ def update_shipment_service(shipment: dict, shipment_id: str) -> dict | None:
                 return existing_shipment
     return None
 
-def delete_shipment_service(shipment_id:str):
+
+def delete_shipment_service(shipment_id: str):
     print(shipment_id)
     with _data_lock:
-        shipments=_load_shipments()
-        for index,existing_shipment in enumerate(shipments):
-            if existing_shipment["id"]==shipment_id:
-                deleted_shipment=shipments.pop(index)
+        shipments = _load_shipments()
+        for index, existing_shipment in enumerate(shipments):
+            if existing_shipment["id"] == shipment_id:
+                deleted_shipment = shipments.pop(index)
                 _save_shipments(shipments)
                 return deleted_shipment
     return None
+
+
+def get_allshipment_with_filteration(
+    weight: int | None = None,
+    status: str | None = None,
+    origin: str | None = None,
+    destination: str | None = None,
+    page: int = 1,
+    limit: int = 5,
+    sort_by:str="weight",
+    order:str="asc"
+):
+    start = (page - 1) * limit
+    shipments = read_shipment_data()
+    matches = []
+
+    for shipment in shipments:
+        if weight is not None and shipment.get("weight") != weight:
+            continue
+
+        if status is not None and shipment.get("status") != status:
+            continue
+
+        if origin is not None and shipment.get("origin") != origin:
+            continue
+
+        if destination is not None and shipment.get("destination") != destination:
+            continue
+        matches.append(shipment)
+    matches[start:start + limit]
+    return sorted(matches,key=lambda matches:matches[sort_by],reverse=True if order=="desc" else False )

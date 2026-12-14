@@ -1,16 +1,27 @@
-import json
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+
+from app.config.database import connect_database, engine
 from app.routes.shipment_routes import router as shipment_router
 
-app=FastAPI()
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    connect_database()
+    yield
+    engine.dispose()
 
 
-app.include_router(shipment_router,prefix="/api/v1")
+app = FastAPI(lifespan=lifespan)
+
+
+app.include_router(shipment_router, prefix="/api/v1")
 @app.get("/")
-def checkHealth():
-    return {"message":"Python backend is running."}
+def check_health():
+    return {"message": "Python backend is running."}
 
 
 @app.get("/health")
-def checkHealth():
-    return {"message":"ready"}
+def check_health_status():
+    return {"message": "ready"}
