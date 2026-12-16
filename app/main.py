@@ -10,7 +10,7 @@ from app.seed.init_db import create_table
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     connect_database()
-    create_table()
+    # create_table()
     yield
     engine.dispose()
 
