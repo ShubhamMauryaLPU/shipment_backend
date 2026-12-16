@@ -1,17 +1,34 @@
 from fastapi.responses import JSONResponse
-
+from app.config.database import engine
+from sqlalchemy import text
 from app.services.shipments_services import (
     read_shipment_data,
     update_shipment_service,
     write_shipment_data,
     delete_shipment_service,
-    get_allshipment_with_filteration
+    get_allshipment_with_filteration,
 )
 
 
+# def get_all_shipments():
+#     data = read_shipment_data()
+#     return {"status": True, "message": "fetched successfully", "data": data}
+
+
+query = """
+CREATE TABLE users(
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50) NOT NULL,
+    email VARCHAR(50) NOT NULL,
+    age INT 
+)
+"""
+
+
 def get_all_shipments():
-    data = read_shipment_data()
-    return {"status": True, "message": "fetched successfully", "data": data}
+    with engine.connect() as conn:
+        result = conn.execute(text(query))
+    return {"status": True, "message": "fetched successfully","data":result}
 
 
 def get_shipment_by_id(shipment_id: str):
@@ -129,17 +146,21 @@ def get_all_shipment_with_filteration(
     status: str | None = None,
     origin: str | None = None,
     destination: str | None = None,
-    page:int=1,
-    limit:int=5,
-    sort_by:str="weight",
-    order:str="asc"
+    page: int = 1,
+    limit: int = 5,
+    sort_by: str = "weight",
+    order: str = "asc",
 ):
-    if weight is not None and (not isinstance(weight, (int, float)) or not 0 < weight < float("inf")):
+    if weight is not None and (
+        not isinstance(weight, (int, float)) or not 0 < weight < float("inf")
+    ):
         return JSONResponse(
             status_code=400,
             content={
                 "detail": "weight must be a float or integer and must be greater than 0"
-            }
+            },
         )
-    data=get_allshipment_with_filteration(weight,status,origin,destination,page,limit,sort_by,order)
-    return {"success": True,"count":len(data), "data": data}
+    data = get_allshipment_with_filteration(
+        weight, status, origin, destination, page, limit, sort_by, order
+    )
+    return {"success": True, "count": len(data), "data": data}
