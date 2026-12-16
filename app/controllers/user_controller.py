@@ -29,7 +29,6 @@ def create_user(user: UserCreate):
             VALUES (:name ,:email,:role,:age)
         """)
     values = user.model_dump()
-    print("29",values)
     with engine.begin() as conn:
         result = conn.execute(
             query, values
