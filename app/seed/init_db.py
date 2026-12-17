@@ -17,7 +17,7 @@ def create_table():
 CREATE TABLE IF NOT EXISTS shipments(
         id INT PRIMARY KEY AUTO_INCREMENT,
         weight DOUBLE NOT NULL,
-        status ENUM("pending","delivered","in_transit","cancelled"),
+        status ENUM("pending","delivered","in_transit","cancelled") DEFAULT "pending",
         origin VARCHAR(100) NOT NULL,
         destination VARCHAR(100) NOT NULL,
         user INT,

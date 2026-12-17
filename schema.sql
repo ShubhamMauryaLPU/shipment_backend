@@ -11,7 +11,7 @@ CREATE TABLE users(
 CREATE TABLE shipments(
     id INT PRIMARY KEY AUTO_INCREMENT,
     weight INT DOUBLE,
-    status ENUM("pending","delivered","in_transit","cancelled"),
+    status ENUM("pending","delivered","in_transit","cancelled") DEFAULT "pending",
     origin VARCHAR(100) NOT NULL,
     destination VARCHAR(100) NOT NULL
     user INT,
