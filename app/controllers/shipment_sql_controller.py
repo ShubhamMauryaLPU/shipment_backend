@@ -11,7 +11,6 @@ class ShipmentStatus(str, Enum):
     DELIVERED = "delivered"
     CANCELLED = "cancelled"
 
-
 class CreateShipment(BaseModel):
     model_config = ConfigDict(use_enum_values=True, validate_default=True)
     weight: int = Field(gt=0)
@@ -19,7 +18,6 @@ class CreateShipment(BaseModel):
     origin: str = Field(min_length=2)
     destination: str = Field(min_length=2)
     user: int
-
 
 class UpdateShipment(BaseModel):
     model_config = ConfigDict(use_enum_values=True, validate_default=True)
@@ -135,14 +133,101 @@ def delete_shipment(shipment_id: str):
 
 def search_shipment_by_origin_dest(search_key: str):
     query = text("""
-        SELECT * FROM shipments WHERE origin LIKE %:search% OR destination LIKE %:search%
-""")
-    with engine.begin() as conn:
-        result = conn.execute(query, {"search": search_key})
+        SELECT *
+        FROM shipments
+        WHERE origin LIKE :search
+        OR destination LIKE :search
+    """)
+
+    with engine.connect() as conn:
+        result = conn.execute(query, {"search": f"%{search_key}%"})
         shipments = result.mappings().all()
-        print(shipments)
+
     return {
         "status": True,
-        "message": "shipment feched successfully",
-        "data": shipments,
+        "message": "Shipments fetched successfully",
+        "count": len(shipments),
+        "data": [dict(shipment) for shipment in shipments],
     }
+
+
+def get_shipment_counts_by_status():
+    query = text("""
+    SELECT status, COUNT(*) AS total FROM shipments 
+    GROUP BY status
+""")
+    with engine.begin() as conn:
+        result = conn.execute(query)
+        shipments = result.mappings().all()
+    return {
+        "status": True,
+        "message": "Shipments fetched successfully",
+        "count": len(shipments),
+        "data": [dict(shipment) for shipment in shipments],
+    }
+
+
+def get_top_destinations(limit: int):
+    if limit <= 0:
+        raise ValueError("Limit must be greater than zero")
+    query = text("""
+    SELECT status, COUNT(*) AS total FROM shipments
+    WHERE status IS NOT NULL
+    GROUP BY status
+    ORDER BY total DESC
+    LIMIT :limit
+""")
+    with engine.begin() as conn:
+        result = conn.execute(query, {"limit": limit})
+        shipments = result.mappings().all()
+    return {
+        "status": True,
+        "message": "Shipments fetched successfully",
+        "count": len(shipments),
+        "data": [dict(shipment) for shipment in shipments],
+    }
+
+
+def get_user_shipment_summary(user_id: int):
+    query = text("""
+        SELECT
+            u.id,
+            u.name,
+            u.email,
+            COUNT(s.id) AS total_shipments,
+            COALESCE(SUM(s.weight), 0) AS total_weight,
+            SUM(CASE WHEN s.status = 'pending' THEN 1 ELSE 0 END) AS pending,
+            SUM(CASE WHEN s.status = 'in_transit' THEN 1 ELSE 0 END) AS in_transit,
+            SUM(CASE WHEN s.status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
+            SUM(CASE WHEN s.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+        FROM users AS u
+        LEFT JOIN shipments AS s
+            ON s.user = u.id
+        WHERE u.id = :user_id
+        GROUP BY u.id, u.name, u.email
+""")
+    with engine.connect() as conn:
+        result = conn.execute(query, {"user_id": user_id})
+        row = result.mappings().first()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    data = dict(row)
+    return {
+        "status": True,
+        "message": "User shipment summary fetched successfully",
+        "data": {
+            "user": {"id": data["id"], "name": data["name"], "email": data["email"]},
+            "summary": {
+                "total_shipments": data["total_shipments"],
+                "total_weight": data["total_weight"],
+                "shipments_by_status": {
+                    "pending": data["pending"],
+                    "in_transit": data["in_transit"],
+                    "delivered": data["delivered"],
+                    "cancelled": data["cancelled"],
+                },
+            },
+        },
+    }
+
