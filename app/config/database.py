@@ -17,7 +17,8 @@ DATABASE_URL = URL.create(
 engine = create_engine(
     DATABASE_URL,
     echo=False,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    hide_parameters=True,  # keep password hashes out of error logs
 )
 
 

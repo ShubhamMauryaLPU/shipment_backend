@@ -1,5 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.middlewares.authenticate import authenticate
 from app.controllers.shipment_sql_controller import (
     create_shipment,
     get_all_shipments,
@@ -13,7 +14,11 @@ from app.controllers.shipment_sql_controller import (
     get_user_shipment_summary
 )
 
-router = APIRouter(prefix="/shipments-sql", tags=["shipments"])
+router = APIRouter(
+    prefix="/shipments-sql",
+    tags=["shipments"],
+    dependencies=[Depends(authenticate)],
+)
 
 router.add_api_route(
     "/group-by-status", get_shipment_counts_by_status, methods=["GET"], status_code=200

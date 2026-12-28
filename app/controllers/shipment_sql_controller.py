@@ -82,7 +82,7 @@ def get_shipment_by_id(shipment_id):
         shipment = result.mappings().first()
 
     if shipment is None:
-        return {"status": False, "message": "Shipment not found.", "data": {}}
+        raise HTTPException(status_code=404, detail="Shipment not found")
 
     return {
         "status": True,
@@ -169,7 +169,9 @@ def get_shipment_counts_by_status():
 
 def get_top_destinations(limit: int):
     if limit <= 0:
-        raise ValueError("Limit must be greater than zero")
+        raise HTTPException(
+            status_code=400, detail="Limit must be greater than zero"
+        )
     query = text("""
     SELECT status, COUNT(*) AS total FROM shipments
     WHERE status IS NOT NULL

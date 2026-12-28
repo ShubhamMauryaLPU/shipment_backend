@@ -30,6 +30,8 @@ def get_users_by_id(user_id):
     with engine.connect() as conn:
         result = conn.execute(query, {"id": user_id})
         user = result.mappings().first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
     return {"status": True, "data": user}
 
 
