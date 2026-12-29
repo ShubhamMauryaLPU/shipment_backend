@@ -104,9 +104,16 @@ def login(user: LoginUser, response: Response):
     }
 
 
-def Me(request: Request):
+def Me(request: Request, response: Response):
     current_user: TokenUser = request.state.user
-    query = text("SELECT id,name,email,age,role,created_at FROM users WHERE id=:id")
+    query = text("SELECT id,name,email,age,role FROM users WHERE id=:id")
     with engine.connect() as conn:
-        user = conn.execute(query, {"id": current_user.user_id})
-    
+        result = conn.execute(query, {"id": int(current_user.user_id)})
+        user = result.mappings().first()
+    if user is None:
+        response.delete_cookie(
+            key="token", path="/", httponly=True, secure=False, samesite="lax"
+        )
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return {"success": True, "user": dict(user)}

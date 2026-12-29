@@ -13,7 +13,7 @@ from app.controllers.shipment_sql_controller import (
     get_top_destinations,
     get_user_shipment_summary
 )
-
+from app.middlewares.role_authorize import require_roles
 router = APIRouter(
     prefix="/shipments-sql",
     tags=["shipments"],
@@ -35,7 +35,7 @@ router.add_api_route(
 router.add_api_route(
     "/search", search_shipment_by_origin_dest, methods=["GET"], status_code=200
 )
-router.add_api_route("", get_all_shipments, methods=["GET"], status_code=200)
+router.add_api_route("", get_all_shipments, methods=["GET"], status_code=200,dependencies=[Depends(require_roles("employee"))])
 router.add_api_route("", create_shipment, methods=["POST"], status_code=201)
 router.add_api_route(
     "/{shipment_id}", get_shipment_by_id, methods=["GET"], status_code=200
